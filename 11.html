@@ -1,0 +1,610 @@
+<html lang="zh-CN"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>皮肤病识别系统</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+
+    <!-- 配置Tailwind自定义颜色和字体 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#3B82F6',
+                        secondary: '#10B981',
+                        accent: '#6366F1',
+                        neutral: '#F3F4F6',
+                        danger: '#EF4444'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .shadow-soft {
+                box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+            }
+            .gradient-bg {
+                background: linear-gradient(135deg, #f5f7fa 0%, #e5e9f2 100%);
+            }
+        }
+    </style>
+</head>
+<body class="gradient-bg min-h-screen font-sans text-gray-800">
+    <!-- 导航栏 -->
+    <header class="bg-white/80 backdrop-blur-md shadow-sm fixed top-0 left-0 right-0 z-50 transition-all duration-300">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center space-x-2">
+                <i class="fa fa-heartbeat text-primary text-2xl"></i>
+                <h1 class="text-xl font-bold text-gray-800">肤智通皮肤病识别系统</h1>
+            </div>
+            <nav class="hidden md:flex items-center space-x-6">
+                <a href="#" class="text-gray-600 hover:text-primary transition-colors">首页</a>
+                <a href="#features" class="text-gray-600 hover:text-primary transition-colors">功能</a>
+                <a href="#about" class="text-gray-600 hover:text-primary transition-colors">关于</a>
+                <a href="#faq" class="text-gray-600 hover:text-primary transition-colors">常见问题</a>
+            </nav>
+            <button class="md:hidden text-gray-600" id="menuToggle">
+                <i class="fa fa-bars text-xl"></i>
+            </button>
+        </div>
+        <!-- 移动端菜单 -->
+        <div id="mobileMenu" class="hidden md:hidden bg-white border-t">
+            <div class="container mx-auto px-4 py-2 flex flex-col space-y-3">
+                <a href="#" class="py-2 text-gray-600 hover:text-primary transition-colors">首页</a>
+                <a href="#features" class="py-2 text-gray-600 hover:text-primary transition-colors">功能</a>
+                <a href="#about" class="py-2 text-gray-600 hover:text-primary transition-colors">关于</a>
+                <a href="#faq" class="py-2 text-gray-600 hover:text-primary transition-colors">常见问题</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主内容区 -->
+    <main class="container mx-auto px-4 pt-24 pb-16">
+        <!-- 英雄区域 -->
+        <section class="text-center mb-16 max-w-4xl mx-auto">
+            <h2 class="text-[clamp(2rem,5vw,3.5rem)] font-bold text-gray-800 mb-4 leading-tight">
+                快速识别皮肤问题<br>及时了解健康状况
+            </h2>
+            <p class="text-lg text-gray-600 mb-8 max-w-2xl mx-auto">
+                通过上传皮肤照片，我们的AI系统将为您提供初步的皮肤问题分析，帮助您了解可能的皮肤状况。
+                请注意：本系统结果仅供参考，不能替代专业医生诊断。
+            </p>
+            <a href="#upload-section" class="inline-block bg-primary hover:bg-primary/90 text-white font-medium px-8 py-3 rounded-full shadow-lg hover:shadow-xl transition-all transform hover:-translate-y-1">
+                开始识别 <i class="fa fa-arrow-right ml-2"></i>
+            </a>
+        </section>
+
+        <!-- 皮肤病搜索框 -->
+        <section class="max-w-2xl mx-auto mb-16">
+            <div class="bg-white rounded-2xl shadow-soft p-6">
+                <h3 class="text-xl font-bold text-center mb-4 text-gray-800">皮肤病知识查询</h3>
+                <p class="text-gray-600 text-center mb-4">输入皮肤病名称，获取相关医学知识</p>
+                <div class="flex">
+                    <input type="text" id="disease-search" placeholder="请输入皮肤病名称，如：湿疹、痤疮..." 
+                           class="flex-grow px-4 py-2 border border-gray-300 rounded-l-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
+                    <button id="search-btn" class="bg-primary hover:bg-primary/90 text-white px-6 py-2 rounded-r-lg transition-colors">
+                        <i class="fa fa-search mr-2"></i>搜索
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 上传区域 -->
+        <section id="upload-section" class="max-w-3xl mx-auto bg-white rounded-2xl shadow-soft p-6 md:p-8 mb-16 transform transition-all hover:shadow-lg">
+            <h3 class="text-2xl font-bold text-center mb-6 text-gray-800">上传皮肤照片</h3>
+
+            <!-- 上传区域 -->
+            <div id="upload-area" class="border-2 border-dashed border-gray-300 rounded-xl p-8 text-center cursor-pointer hover:border-primary transition-colors mb-6 bg-gray-100">
+                <input type="file" id="image-upload" accept="image/*" class="hidden">
+                <div class="space-y-3">
+                    <i class="fa fa-cloud-upload text-5xl text-gray-400"></i>
+                    <p class="text-gray-600">点击或拖拽图片到此处上传</p>
+                    <p class="text-sm text-gray-500">支持 JPG、PNG 格式，文件大小不超过 5MB</p>
+                </div>
+            </div>
+
+            <!-- 预览区域 -->
+            <div id="preview-container" class="hidden mb-6">
+                <h4 class="text-lg font-medium mb-3 text-gray-700">预览图片</h4>
+                <div class="relative rounded-lg overflow-hidden border border-gray-200 bg-neutral">
+                    <img id="preview-image" src="" alt="皮肤照片预览" class="w-full h-auto max-h-80 object-contain">
+                    <button id="remove-image" class="absolute top-2 right-2 bg-white/80 hover:bg-white text-danger rounded-full w-8 h-8 flex items-center justify-center shadow-sm transition-colors">
+                        <i class="fa fa-times"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 操作按钮 -->
+            <div class="flex justify-center">
+                <button id="analyze-btn" class="bg-secondary hover:bg-secondary/90 text-white font-medium px-6 py-3 rounded-full shadow-md hover:shadow-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed" disabled="">
+                    <i class="fa fa-search mr-2"></i> 开始分析
+                </button>
+            </div>
+        </section>
+
+        <!-- 分析结果区域 -->
+        <section id="result-section" class="max-w-3xl mx-auto bg-white rounded-2xl shadow-soft p-6 md:p-8 mb-16 hidden">
+            <h3 class="text-2xl font-bold text-center mb-6 text-gray-800">分析结果</h3>
+
+            <div id="loading-indicator" class="py-12 text-center hidden">
+                <div class="inline-block animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary"></div>
+                <p class="mt-4 text-gray-600">正在分析图片，请稍候...</p>
+            </div>
+
+            <div id="result-content" class="hidden">
+                <div class="flex flex-col md:flex-row gap-6 mb-6">
+                    <div class="md:w-1/3">
+                        <div class="rounded-lg overflow-hidden border border-gray-200">
+                            <img id="result-image" src="" alt="分析的皮肤照片" class="w-full h-auto">
+                        </div>
+                    </div>
+
+                    <div class="md:w-2/3">
+                        <div id="primary-result" class="mb-4 p-4 rounded-lg bg-blue-50 border border-blue-100">
+                            <h4 class="font-semibold text-lg text-blue-800 mb-2">主要识别结果</h4>
+                            <p id="result-name" class="text-gray-800 font-medium">脂溢性皮炎</p>
+                            <div class="mt-2 flex items-center">
+                                <div class="text-sm text-gray-600 mr-2 whitespace-nowrap">可信度：</div>
+                                <div class="w-full bg-gray-200 rounded-full h-2.5">
+                                    <div id="confidence-bar" class="bg-blue-600 h-2.5 rounded-full" style="width: 85%"></div>
+                                </div>
+                                <div class="text-sm font-medium text-blue-600 ml-2 whitespace-nowrap" id="confidence-value">85%</div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <h4 class="font-semibold text-lg text-gray-800 mb-2">其他可能</h4>
+                            <div id="other-possibilities" class="space-y-2">
+                                <div class="flex justify-between items-center">
+                                    <span class="text-gray-700">湿疹</span>
+                                    <span class="text-sm text-gray-500">10%</span>
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <span class="text-gray-700">银屑病</span>
+                                    <span class="text-sm text-gray-500">5%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-6">
+                    <h4 class="font-semibold text-lg text-gray-800 mb-2">症状描述</h4>
+                    <p id="symptom-description" class="text-gray-600">
+                        脂溢性皮炎是一种常见的慢性炎症性皮肤病，通常表现为皮肤发红、油腻性鳞屑和瘙痒。
+                        常见于头皮、面部、胸部和背部等皮脂腺丰富的区域。
+                    </p>
+                </div>
+
+                <div class="mb-6">
+                    <h4 class="font-semibold text-lg text-gray-800 mb-2">建议措施</h4>
+                    <ul id="recommendations" class="text-gray-600 space-y-2 list-disc pl-5">
+                        <li>保持皮肤清洁，但避免过度清洁</li>
+                        <li>使用温和的保湿产品</li>
+                        <li>避免刺激性护肤品和化妆品</li>
+                        <li>如症状持续或加重，请咨询专业皮肤科医生</li>
+                    </ul>
+                </div>
+
+                <div class="bg-amber-50 border border-amber-100 rounded-lg p-4 text-sm text-amber-800">
+                    <i class="fa fa-info-circle mr-2"></i>
+                    <strong>重要提示：</strong><span class="text-red-600">本结果仅为初步分析，不能替代专业医疗诊断。</span>如有疑虑，请咨询皮肤科医生获取专业建议。
+                </div>
+            </div>
+        </section>
+
+        <!-- 功能特点 -->
+        <section id="features" class="max-w-5xl mx-auto mb-16">
+            <h3 class="text-3xl font-bold text-center mb-12 text-gray-800">系统特点</h3>
+
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="bg-white rounded-xl p-6 shadow-soft hover:shadow-lg transition-all">
+                    <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mb-4">
+                        <i class="fa fa-bolt text-primary text-xl"></i>
+                    </div>
+                    <h4 class="text-xl font-semibold mb-3 text-gray-800">快速分析</h4>
+                    <p class="text-gray-600">上传图片后，系统将在几秒内完成分析，提供初步识别结果，节省您的时间。</p>
+                </div>
+
+                <div class="bg-white rounded-xl p-6 shadow-soft hover:shadow-lg transition-all">
+                    <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mb-4">
+                        <i class="fa fa-shield text-secondary text-xl"></i>
+                    </div>
+                    <h4 class="text-xl font-semibold mb-3 text-gray-800">隐私保护</h4>
+                    <p class="text-gray-600">您上传的图片仅用于分析，不会被存储或分享给第三方，保护您的隐私安全。</p>
+                </div>
+
+                <div class="bg-white rounded-xl p-6 shadow-soft hover:shadow-lg transition-all">
+                    <div class="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center mb-4">
+                        <i class="fa fa-graduation-cap text-accent text-xl"></i>
+                    </div>
+                    <h4 class="text-xl font-semibold mb-3 text-gray-800">专业参考</h4>
+                    <p class="text-gray-600">基于大量医学数据训练的AI模型，提供专业级别的初步分析结果和建议。</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 关于系统 -->
+        <section id="about" class="max-w-3xl mx-auto bg-white rounded-2xl shadow-soft p-6 md:p-8 mb-16">
+            <h3 class="text-2xl font-bold text-center mb-6 text-gray-800">关于本系统</h3>
+
+            <p class="text-gray-600 mb-4">
+                皮肤健康识别系统是一款基于人工智能技术的辅助诊断工具，旨在帮助用户初步了解可能的皮肤状况。
+                系统通过深度学习算法分析皮肤图像，与数据库中的特征进行比对，提供可能的皮肤问题识别结果。
+            </p>
+
+            <p class="text-gray-600 mb-4">
+                我们的AI模型经过大量皮肤病临床图像训练，能够识别多种常见皮肤问题。但需要强调的是，
+                本系统的结果仅供参考，不能替代专业医生的诊断和治疗建议。
+            </p>
+
+            <p class="text-gray-600">
+                如果您发现皮肤问题持续存在或加重，请务必咨询专业皮肤科医生，获取准确诊断和适当治疗。
+            </p>
+        </section>
+
+        <!-- 常见问题 -->
+        <section id="faq" class="max-w-3xl mx-auto mb-16">
+            <h3 class="text-2xl font-bold text-center mb-8 text-gray-800">常见问题</h3>
+
+            <div class="space-y-4">
+                <div class="bg-white rounded-xl shadow-soft overflow-hidden">
+                    <button class="faq-toggle w-full text-left p-5 focus:outline-none flex justify-between items-center">
+                        <span class="font-medium text-gray-800">系统能识别哪些皮肤问题？</span>
+                        <i class="fa fa-chevron-down text-gray-400 transition-transform duration-300"></i>
+                    </button>
+                    <div class="faq-content hidden px-5 pb-5">
+                        <p class="text-gray-600">
+                            目前系统可以识别12种常见的皮肤问题，具体包括：
+                            痤疮和玫瑰痤疮、特应性皮炎、疱疹性疾病、蜂窝织炎和脓疱病等细菌感染、
+                            湿疹、皮疹和药物疹、健康皮肤、红斑狼疮等结缔组织疾病、毒葛等接触性皮炎、
+                            疥疮、莱姆病等寄生虫和叮咬、癣、念珠菌病等真菌感染、荨麻疹。
+                            我们会持续更新系统，增加可识别的皮肤问题种类。
+                        </p>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-soft overflow-hidden">
+                    <button class="faq-toggle w-full text-left p-5 focus:outline-none flex justify-between items-center">
+                        <span class="font-medium text-gray-800">上传什么样的照片识别效果最好？</span>
+                        <i class="fa fa-chevron-down text-gray-400 transition-transform duration-300"></i>
+                    </button>
+                    <div class="faq-content hidden px-5 pb-5">
+                        <p class="text-gray-600">
+                            为获得最佳识别效果，请上传清晰、光线充足的皮肤问题区域特写照片，尽量避免模糊、过暗或过亮的图片。
+                            拍摄时请确保皮肤问题区域完全可见，不要有遮挡。
+                        </p>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-soft overflow-hidden">
+                    <button class="faq-toggle w-full text-left p-5 focus:outline-none flex justify-between items-center">
+                        <span class="font-medium text-gray-800">系统的识别结果准确吗？</span>
+                        <i class="fa fa-chevron-down text-gray-400 transition-transform duration-300"></i>
+                    </button>
+                    <div class="faq-content hidden px-5 pb-5">
+                        <p class="text-gray-600">
+                            系统的识别准确率会因具体皮肤问题类型和图片质量而有所不同。在测试环境中，对于常见皮肤问题的识别准确率可达85%以上。
+                            但请记住，这只是辅助工具，最终诊断需要由专业医生做出。
+                        </p>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-soft overflow-hidden">
+                    <button class="faq-toggle w-full text-left p-5 focus:outline-none flex justify-between items-center">
+                        <span class="font-medium text-gray-800">我的图片会被保存吗？</span>
+                        <i class="fa fa-chevron-down text-gray-400 transition-transform duration-300"></i>
+                    </button>
+                    <div class="faq-content hidden px-5 pb-5">
+                        <p class="text-gray-600">
+                            不会。您上传的图片仅用于实时分析，分析完成后会立即从系统内存中删除，不会被永久存储或用于其他目的，
+                            我们非常重视用户的隐私保护。
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="bg-gray-800 text-white py-10">
+        <div class="container mx-auto px-4">
+            <div class="flex flex-col md:flex-row justify-between items-center">
+                <div class="mb-6 md:mb-0">
+                    <div class="flex items-center space-x-2 mb-3">
+                        <i class="fa fa-heartbeat text-primary text-xl"></i>
+                        <h2 class="text-lg font-bold">皮肤健康识别系统</h2>
+                    </div>
+                    <p class="text-gray-400 text-sm max-w-md">
+                        本系统仅供参考，不能替代专业医疗建议。如有皮肤健康问题，请咨询专业医生。
+                    </p>
+                </div>
+
+                <div class="flex space-x-6">
+                    <a href="#" class="text-gray-400 hover:text-white transition-colors">
+                        <i class="fa fa-facebook"></i>
+                    </a>
+                    <a href="#" class="text-gray-400 hover:text-white transition-colors">
+                        <i class="fa fa-twitter"></i>
+                    </a>
+                    <a href="#" class="text-gray-400 hover:text-white transition-colors">
+                        <i class="fa fa-instagram"></i>
+                    </a>
+                    <a href="#" class="text-gray-400 hover:text-white transition-colors">
+                        <i class="fa fa-linkedin"></i>
+                    </a>
+                </div>
+            </div>
+
+            <div class="border-t border-gray-700 mt-8 pt-8 text-center text-gray-400 text-sm">
+                <p>© 2023 皮肤健康识别系统 版权所有</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript -->
+    <script>
+        // 移动端菜单切换
+        const menuToggle = document.getElementById('menuToggle');
+        const mobileMenu = document.getElementById('mobileMenu');
+
+        menuToggle.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+
+        // FAQ 折叠面板
+        const faqToggles = document.querySelectorAll('.faq-toggle');
+
+        faqToggles.forEach(toggle => {
+            toggle.addEventListener('click', () => {
+                const content = toggle.nextElementSibling;
+                const icon = toggle.querySelector('i');
+
+                content.classList.toggle('hidden');
+                icon.classList.toggle('rotate-180');
+            });
+        });
+
+        // 图片上传功能
+        const uploadArea = document.getElementById('upload-area');
+        const imageUpload = document.getElementById('image-upload');
+        const previewContainer = document.getElementById('preview-container');
+        const previewImage = document.getElementById('preview-image');
+        const removeImage = document.getElementById('remove-image');
+        const analyzeBtn = document.getElementById('analyze-btn');
+        const resultSection = document.getElementById('result-section');
+        const loadingIndicator = document.getElementById('loading-indicator');
+        const resultContent = document.getElementById('result-content');
+        const resultImage = document.getElementById('result-image');
+
+        // 上传区域点击触发文件选择
+        uploadArea.addEventListener('click', () => {
+            imageUpload.click();
+        });
+
+        // 拖拽功能
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('border-primary');
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('border-primary');
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('border-primary');
+
+            if (e.dataTransfer.files.length) {
+                imageUpload.files = e.dataTransfer.files;
+                handleImageUpload();
+            }
+        });
+
+        // 处理图片上传
+        imageUpload.addEventListener('change', handleImageUpload);
+
+        function handleImageUpload() {
+            const file = imageUpload.files[0];
+
+            if (!file) return;
+
+            // 检查文件类型
+            if (!file.type.startsWith('image/')) {
+                alert('请上传图片文件');
+                return;
+            }
+
+            // 检查文件大小 (5MB)
+            if (file.size > 5 * 1024 * 1024) {
+                alert('图片大小不能超过5MB');
+                return;
+            }
+
+            // 显示预览
+            const reader = new FileReader();
+
+            reader.onload = (e) => {
+                previewImage.src = e.target.result;
+                previewContainer.classList.remove('hidden');
+                analyzeBtn.removeAttribute('disabled');
+
+                // 滚动到预览区域
+                previewContainer.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            };
+
+            reader.readAsDataURL(file);
+        }
+
+        // 移除图片
+        removeImage.addEventListener('click', () => {
+            imageUpload.value = '';
+            previewContainer.classList.add('hidden');
+            analyzeBtn.setAttribute('disabled', 'true');
+            resultSection.classList.add('hidden');
+        });
+
+        // 分析按钮点击事件
+        analyzeBtn.addEventListener('click', () => {
+            // 显示结果区域和加载指示器
+            resultSection.classList.remove('hidden');
+            loadingIndicator.classList.remove('hidden');
+            resultContent.classList.add('hidden');
+
+            // 滚动到结果区域
+            resultSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+            // 创建FormData对象
+            const formData = new FormData();
+            formData.append('file', imageUpload.files[0]);
+
+            // 发送请求到后端
+            fetch('/predict', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                // 隐藏加载指示器
+                loadingIndicator.classList.add('hidden');
+                
+                if (data.error) {
+                    // 显示错误信息
+                    alert('分析失败: ' + data.error);
+                    resultSection.classList.add('hidden');
+                    return;
+                }
+                
+                // 更新结果内容
+                document.getElementById('result-name').textContent = data.disease;
+                document.getElementById('confidence-bar').style.width = `${Math.round(data.confidence * 100)}%`;
+                document.getElementById('confidence-value').textContent = `${Math.round(data.confidence * 100)}%`;
+                
+                // 获取疾病信息
+                fetch('/disease_info?disease=' + encodeURIComponent(data.disease))
+                .then(response => response.json())
+                .then(info => {
+                    if (!info.error) {
+                        document.getElementById('symptom-description').textContent = info.description;
+                        
+                        // 更新建议措施
+                        const recommendationsList = document.getElementById('recommendations');
+                        recommendationsList.innerHTML = '';
+                        info.recommendations.forEach(rec => {
+                            const li = document.createElement('li');
+                            li.textContent = rec;
+                            recommendationsList.appendChild(li);
+                        });
+                    }
+                })
+                .catch(error => {
+                    console.error('获取疾病信息失败:', error);
+                });
+                
+                // 更新其他可能结果
+                const otherPossibilities = document.getElementById('other-possibilities');
+                otherPossibilities.innerHTML = '';
+                // 只显示前3个其他可能的结果
+                const topPredictions = data.all_predictions.slice(0, 3);
+                topPredictions.forEach(prediction => {
+                    const div = document.createElement('div');
+                    div.className = 'flex justify-between items-center';
+                    div.innerHTML = `
+                        <span class="text-gray-700">${prediction.disease}</span>
+                        <span class="text-sm text-gray-500">${Math.round(prediction.probability * 100)}%</span>
+                    `;
+                    otherPossibilities.appendChild(div);
+                });
+                
+                // 设置结果图片
+                resultImage.src = previewImage.src;
+                
+                // 显示结果
+                resultContent.classList.remove('hidden');
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                loadingIndicator.classList.add('hidden');
+                alert('分析过程中发生错误，请重试');
+                resultSection.classList.add('hidden');
+            });
+        });
+
+        // 皮肤病搜索功能
+        const diseaseSearch = document.getElementById('disease-search');
+        const searchBtn = document.getElementById('search-btn');
+
+        // 点击搜索按钮事件
+        searchBtn.addEventListener('click', () => {
+            const diseaseName = diseaseSearch.value.trim();
+            if (diseaseName) {
+                // 跳转到百度百科搜索结果
+                const baiduSearchUrl = `https://baike.baidu.com/search?word=${encodeURIComponent(diseaseName)}`;
+                window.location.href = baiduSearchUrl;
+            } else {
+                alert('请输入皮肤病名称');
+            }
+        });
+
+        // 回车键搜索事件
+        diseaseSearch.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                const diseaseName = diseaseSearch.value.trim();
+                if (diseaseName) {
+                    // 跳转到百度百科搜索结果
+                    const baiduSearchUrl = `https://baike.baidu.com/search?word=${encodeURIComponent(diseaseName)}`;
+                    window.location.href = baiduSearchUrl;
+                } else {
+                    alert('请输入皮肤病名称');
+                }
+            }
+        });
+
+        // 滚动时改变导航栏样式
+        window.addEventListener('scroll', () => {
+            const header = document.querySelector('header');
+            if (window.scrollY > 50) {
+                header.classList.add('py-2', 'shadow');
+                header.classList.remove('py-3');
+            } else {
+                header.classList.add('py-3');
+                header.classList.remove('py-2', 'shadow');
+            }
+        });
+
+        // 平滑滚动
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+
+                const targetId = this.getAttribute('href');
+                if (targetId === '#') return;
+
+                const targetElement = document.querySelector(targetId);
+                if (targetElement) {
+                    targetElement.scrollIntoView({
+                        behavior: 'smooth'
+                    });
+
+                    // 关闭移动菜单
+                    if (!mobileMenu.classList.contains('hidden')) {
+                        mobileMenu.classList.add('hidden');
+                    }
+                }
+            });
+        });
+    </script>
+
+
+</body></html>
